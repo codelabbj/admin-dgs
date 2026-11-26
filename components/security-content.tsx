@@ -3,6 +3,7 @@
 import type React from "react"
 import { Fragment, useCallback, useEffect, useState } from "react"
 import { Globe, KeyRound, Laptop, Loader2, LogIn, MapPin, RefreshCw, Search, ShieldAlert, Smartphone, Tablet, Terminal, X } from "lucide-react"
+import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -12,7 +13,7 @@ import { EmptyState, ErrorBanner, Kpi, Pager, Panel } from "@/components/cards/c
 
 const BASE = `${process.env.NEXT_PUBLIC_BASE_URL}/v1/api`
 
-interface AuthEvent {
+export interface AuthEvent {
   id: string
   created_at: string
   event: string
@@ -41,6 +42,7 @@ interface AuthEvent {
   is_new_device: boolean
   is_new_country: boolean
   recent_failures: number
+  extra?: Record<string, unknown> | null
 }
 
 interface Stats {
@@ -59,7 +61,7 @@ interface Stats {
   top_failed_ips: { ip: string; count: number }[]
 }
 
-async function get<T>(path: string, query: Record<string, string | number | undefined> = {}): Promise<T> {
+export async function get<T>(path: string, query: Record<string, string | number | undefined> = {}): Promise<T> {
   const params = new URLSearchParams()
   Object.entries(query).forEach(([k, v]) => {
     if (v !== undefined && v !== "" && v !== "all") params.append(k, String(v))
@@ -70,13 +72,13 @@ async function get<T>(path: string, query: Record<string, string | number | unde
   return data as T
 }
 
-const flag = (code?: string | null) =>
+export const flag = (code?: string | null) =>
   code && /^[A-Z]{2}$/.test(code) ? String.fromCodePoint(...[...code].map((c) => 0x1f1a5 + c.charCodeAt(0))) : ""
 
-const when = (iso: string) =>
+export const when = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" })
 
-function DeviceIcon({ device }: { device: string | null }) {
+export function DeviceIcon({ device }: { device: string | null }) {
   const cls = "h-4 w-4 text-muted-foreground"
   if (device === "mobile") return <Smartphone className={cls} />
   if (device === "tablette") return <Tablet className={cls} />
@@ -84,7 +86,7 @@ function DeviceIcon({ device }: { device: string | null }) {
   return <Laptop className={cls} />
 }
 
-function EventPill({ e }: { e: AuthEvent }) {
+export function EventPill({ e }: { e: AuthEvent }) {
   const tone = !e.success
     ? "bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/10 dark:text-red-400"
     : e.event === "login_success"
@@ -290,6 +292,15 @@ export function SecurityContent() {
                               {e.is_staff ? " · admin" : ""}
                             </p>
                           </button>
+                          {e.user_id && (
+                            <Link
+                              href={`/users/${e.user_id}`}
+                              className="block text-[11px] text-primary hover:underline"
+                              onClick={(ev) => ev.stopPropagation()}
+                            >
+                              Voir la fiche
+                            </Link>
+                          )}
                         </TableCell>
                         <TableCell>
                           <EventPill e={e} />
@@ -366,12 +377,12 @@ function Chip({ label, onClear }: { label: string; onClear: () => void }) {
   )
 }
 
-function Tag({ tone, children }: { tone: "red" | "amber"; children: React.ReactNode }) {
+export function Tag({ tone, children }: { tone: "red" | "amber"; children: React.ReactNode }) {
   const cls = tone === "red" ? "bg-red-600 text-white" : "bg-amber-500 text-white"
   return <span className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${cls}`}>{children}</span>
 }
 
-function Detail({ k, v, wide, href }: { k: string; v: string | null | undefined; wide?: boolean; href?: string }) {
+export function Detail({ k, v, wide, href }: { k: string; v: string | null | undefined; wide?: boolean; href?: string }) {
   return (
     <div className={wide ? "sm:col-span-2 lg:col-span-3" : ""}>
       <dt className="text-muted-foreground">{k}</dt>

@@ -14,6 +14,7 @@ import { smartFetch } from "@/utils/auth"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { UserSecurityLog } from "@/components/user-security-log"
 
 // Interface pour les données utilisateur
 interface User {
@@ -1512,6 +1513,9 @@ export default function UserDetail({ params }: { params: { id: string } }) {
              )}
            </CardContent>
          </Card>
+
+         {/* Journal de sécurité : connexions, tokens, clés API, actions admin */}
+         <UserSecurityLog userId={userId} />
 
          {/* Complete API Data Summary */}
          <Card>
