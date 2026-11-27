@@ -94,6 +94,7 @@ interface TransactionDetails extends Transaction {
   callback_retry_count?: number
   webhook_count?: number
   error_message?: string
+  provider_message?: string
   has_commission?: boolean
   completed_at?: string
   commission?: Commission
@@ -767,6 +768,12 @@ export default function Transactions({ params }: { params: { id: string } }) {
                       <div className="md:col-span-2">
                         <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Message d'erreur</label>
                         <p className="text-red-600 dark:text-red-400 text-sm">{selectedTransaction.error_message}</p>
+                      </div>
+                    )}
+                    {selectedTransaction.provider_message && (
+                      <div className="md:col-span-2">
+                        <label className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Motif du prestataire (interne)</label>
+                        <p className="text-red-600 dark:text-red-400 text-sm">{selectedTransaction.provider_message}</p>
                       </div>
                     )}
                   </div>

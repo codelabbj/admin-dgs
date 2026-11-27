@@ -1856,6 +1856,22 @@ export function TransactionsContent() {
                         <p className="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded break-all">{selectedTransactionDetails.callback_url}</p>
                       </div>
                     )}
+                    {(selectedTransactionDetails.error_message || selectedTransactionDetails.provider_message) && (
+                      <div className="rounded-lg border border-red-200 bg-red-50 p-3 dark:border-red-900/50 dark:bg-red-950/30">
+                        {selectedTransactionDetails.error_message && (
+                          <>
+                            <label className="text-sm font-medium text-muted-foreground">Message d&apos;erreur (envoyé au client)</label>
+                            <p className="text-sm text-red-700 dark:text-red-400">{selectedTransactionDetails.error_message}</p>
+                          </>
+                        )}
+                        {selectedTransactionDetails.provider_message && (
+                          <div className={selectedTransactionDetails.error_message ? "mt-2" : ""}>
+                            <label className="text-sm font-medium text-muted-foreground">Motif du prestataire (interne, jamais envoyé au client)</label>
+                            <p className="text-sm text-red-700 dark:text-red-400">{selectedTransactionDetails.provider_message}</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
                     {selectedTransactionDetails.redirection_url && (
                       <div>
                         <label className="text-sm font-medium text-muted-foreground">URL de Redirection</label>
