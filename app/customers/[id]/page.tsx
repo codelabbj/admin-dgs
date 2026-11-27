@@ -9,6 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { ArrowLeft, User, CreditCard, Settings, Shield, Globe, Calendar, DollarSign, Loader2, AlertCircle, FileText, Download } from "lucide-react"
 import { smartFetch } from "@/utils/auth"
+import { CustomerCardProgram } from "@/components/cards/customer-card-program"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 
@@ -583,6 +584,9 @@ export default function CustomerDetails({ params }: { params: { id: string } }) 
             </div>
           </CardContent>
         </Card>
+
+            {/* Programme carte : défaut ou personnalisé, modifiable ici */}
+            <CustomerCardProgram customer={customer} />
 
             {/* Documents */}
             {(userData?.gerant_doc || userData?.trade_commerce) && (

@@ -141,7 +141,13 @@ export interface Program {
   cards_alive: number
   cards_balance_usd: string
   updated_at: string
+  /** Programme par défaut (s'applique aux partenaires sans programme personnalisé). */
+  is_default?: boolean
+  partners_on_default?: number
+  grpc_info?: { email?: string; entreprise_name?: string; phone?: string; first_name?: string; last_name?: string }
 }
+
+export const DEFAULT_PROGRAM_ID = "__default__"
 
 export interface Report {
   uid: string
