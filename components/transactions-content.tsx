@@ -823,9 +823,17 @@ export function TransactionsContent() {
     setChangeStatusModalOpen(true)
   }
 
-  const openTransactionDetailsModal = (transaction: any) => {
+  const openTransactionDetailsModal = async (transaction: any) => {
     setSelectedTransactionDetails(transaction)
     setTransactionDetailsModalOpen(true)
+    const transactionUid = transaction?.uid || transaction?.id || transaction?.transaction_uid
+    if (!transactionUid) return
+    try {
+      const details = await fetchTransactionDetails(String(transactionUid))
+      setSelectedTransactionDetails(details)
+    } catch (err) {
+      console.error("Error loading full transaction details:", err)
+    }
   }
 
   const handleRefundConfirmation = async () => {
@@ -1639,7 +1647,7 @@ export function TransactionsContent() {
           <DialogHeader>
             <DialogTitle>Détails de la Transaction</DialogTitle>
             <DialogDescription>
-              Informations complètes de la transaction {selectedTransactionDetails?.id}
+              Informations complètes de la transaction {selectedTransactionDetails?.uid || selectedTransactionDetails?.id}
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
@@ -1650,11 +1658,11 @@ export function TransactionsContent() {
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">ID de Transaction</label>
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded flex-1">{selectedTransactionDetails.id || "-"}</p>
+                      <p className="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded flex-1">{selectedTransactionDetails.uid || selectedTransactionDetails.id || "-"}</p>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => copyToClipboard(selectedTransactionDetails.id, 'transactionId')}
+                        onClick={() => copyToClipboard(selectedTransactionDetails.uid || selectedTransactionDetails.id, 'transactionId')}
                         className="h-8 w-8 p-0"
                       >
                         {copiedFields['transactionId'] ? (
@@ -1778,7 +1786,7 @@ export function TransactionsContent() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">Réseau</label>
-                    <p className="text-sm font-medium">{selectedTransactionDetails.network || "-"}</p>
+                    <p className="text-sm font-medium">{selectedTransactionDetails.network || selectedTransactionDetails.operator_name || "-"}</p>
                   </div>
                   <div>
                     <label className="text-sm font-medium text-muted-foreground">Téléphone</label>
@@ -1848,11 +1856,24 @@ export function TransactionsContent() {
                         <p className="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded break-all">{selectedTransactionDetails.callback_url}</p>
                       </div>
                     )}
+                    {selectedTransactionDetails.redirection_url && (
+                      <div>
+                        <label className="text-sm font-medium text-muted-foreground">URL de Redirection</label>
+                        <p className="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded break-all">{selectedTransactionDetails.redirection_url}</p>
+                      </div>
+                    )}
                     {selectedTransactionDetails.wave_launch_url && (
                       <div>
                         <label className="text-sm font-medium text-muted-foreground">URL de Lancement Wave</label>
                         <p className="text-sm font-mono bg-slate-100 dark:bg-slate-800 p-2 rounded break-all">{selectedTransactionDetails.wave_launch_url}</p>
                       </div>
+                    )}
+                    {!selectedTransactionDetails.success_url
+                      && !selectedTransactionDetails.cancel_url
+                      && !selectedTransactionDetails.callback_url
+                      && !selectedTransactionDetails.redirection_url
+                      && !selectedTransactionDetails.wave_launch_url && (
+                      <p className="text-sm text-muted-foreground">Aucune URL configurée</p>
                     )}
                   </div>
                 </div>
@@ -1867,7 +1888,12 @@ export function TransactionsContent() {
                     </div>
                     <div>
                       <label className="text-sm font-medium text-muted-foreground">Montant des Frais</label>
-                      <p className="text-sm">{selectedTransactionDetails.fee_amount ? `${selectedTransactionDetails.fee_amount} ${selectedTransactionDetails.currency || ""}` : "-"}</p>
+                      <p className="text-sm">{
+                        (selectedTransactionDetails.fee_amount != null && selectedTransactionDetails.fee_amount !== "")
+                          || (selectedTransactionDetails.commission_amount != null && selectedTransactionDetails.commission_amount !== "")
+                          ? `${selectedTransactionDetails.fee_amount ?? selectedTransactionDetails.commission_amount} ${selectedTransactionDetails.currency || ""}`
+                          : "-"
+                      }</p>
                     </div>
                     <div>
                       <label className="text-sm font-medium text-muted-foreground">Pour Compte Client</label>
@@ -1881,8 +1907,8 @@ export function TransactionsContent() {
                       </p>
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground">Code Marchand</label>
-                      <p className="text-sm font-mono">{selectedTransactionDetails.code || "-"}</p>
+                      <label className="text-sm font-medium text-muted-foreground">Code Opérateur</label>
+                      <p className="text-sm font-mono">{selectedTransactionDetails.code || selectedTransactionDetails.operator_code || "-"}</p>
                     </div>
                   </div>
                   {selectedTransactionDetails.description && (
