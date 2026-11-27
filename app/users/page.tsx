@@ -434,6 +434,33 @@ export default function Customers() {
     }
   }
 
+  const defaultCustomerConfigForm = {
+    is_active: true,
+    webhook_url: "",
+    payin_fee_rate: 1.3,
+    payout_fee_rate: 1.6,
+    bank_transfer_fee_rate: 1.5,
+    payin_fee_mode: "percentage",
+    payout_fee_mode: "percentage",
+    bank_transfer_fee_mode: "percentage",
+    use_fixed_fees: false,
+    payin_fee_fixed: "",
+    payout_fee_fixed: "",
+    bank_transfer_fee_fixed: "",
+    payin_fee_base: 0,
+    payout_fee_base: 0,
+    bank_transfer_fee_base: 0,
+    daily_payin_limit: "",
+    daily_payout_limit: "",
+    monthly_payin_limit: "",
+    monthly_payout_limit: "",
+    require_ip_whitelist: false,
+    ip_whitelist: "",
+    notes: "",
+    auto_create_account: true,
+    grant_default_operators: false
+  }
+
   // Fonction pour récupérer la configuration client existante
   const fetchCustomerConfig = async (customerId: string) => {
     try {
@@ -447,12 +474,21 @@ export default function Customers() {
 
       const response = await smartFetch(`${baseUrl}/api/v2/admin/customers-config/${customerId}/`)
 
+      // Pas de config agrégateur pour cet utilisateur → formulaire par défaut, sans erreur
+      if (response.status === 404) {
+        setConfigForm({ ...defaultCustomerConfigForm })
+        return null
+      }
+
       if (!response.ok) {
         try {
           const errorData = await response.json()
           const errorMessage = errorData.detail || errorData.message || errorData.error || `Erreur ${response.status}`
           throw new Error(errorMessage)
         } catch (parseError) {
+          if (parseError instanceof Error && parseError.message && !parseError.message.startsWith("Erreur ")) {
+            throw parseError
+          }
           throw new Error(`Erreur ${response.status}: ${response.statusText}`)
         }
       }
@@ -494,33 +530,7 @@ export default function Customers() {
       console.error("Error fetching customer config:", err)
       const errorMessage = err instanceof Error ? err.message : "Erreur lors du chargement de la configuration"
       setError(errorMessage)
-      // Set default values if fetch fails
-      setConfigForm({
-        is_active: true,
-        webhook_url: "",
-        payin_fee_rate: 1.3,
-        payout_fee_rate: 1.6,
-        bank_transfer_fee_rate: 1.5,
-        payin_fee_mode: "percentage",
-        payout_fee_mode: "percentage",
-        bank_transfer_fee_mode: "percentage",
-        use_fixed_fees: false,
-        payin_fee_fixed: "",
-        payout_fee_fixed: "",
-        bank_transfer_fee_fixed: "",
-        payin_fee_base: 0,
-        payout_fee_base: 0,
-        bank_transfer_fee_base: 0,
-        daily_payin_limit: "",
-        daily_payout_limit: "",
-        monthly_payin_limit: "",
-        monthly_payout_limit: "",
-        require_ip_whitelist: false,
-        ip_whitelist: "",
-        notes: "",
-        auto_create_account: true,
-        grant_default_operators: false
-      })
+      setConfigForm({ ...defaultCustomerConfigForm })
       throw err
     } finally {
       setConfigFetching(false)
@@ -531,13 +541,12 @@ export default function Customers() {
   const openCustomerConfigModal = async (user: User) => {
     setSelectedUserForConfig(user)
     setConfigMessage("")
+    setError(null)
     setIsCustomerConfigModalOpen(true)
 
-    // Fetch existing customer config
     try {
       await fetchCustomerConfig(user.id)
     } catch (err) {
-      // Error already handled in fetchCustomerConfig
       console.error("Failed to fetch customer config:", err)
     }
   }
