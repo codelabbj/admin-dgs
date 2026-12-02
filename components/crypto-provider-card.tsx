@@ -26,6 +26,7 @@ interface CryptoOperator {
   currency: string
   provider: string
   is_active: boolean
+  environment: string | null
   has_secret_key: boolean | null
   has_webhook_secret: boolean | null
 }
@@ -138,6 +139,7 @@ export function CryptoProviderCard({ refreshKey }: { refreshKey?: unknown }) {
             {data.provider === "maplerad" && maplerad.length > 0 && !missingKeys && !editKeys && (
               <div className="flex items-center gap-2 text-sm">
                 <Badge className="bg-green-100 text-green-800 hover:bg-green-100">Clés Maplerad enregistrées</Badge>
+                {maplerad[0].environment === "sandbox" && <Badge variant="secondary">Mode test (sandbox)</Badge>}
                 <Button size="sm" variant="ghost" onClick={() => setEditKeys(true)}>Changer les clés</Button>
               </div>
             )}
