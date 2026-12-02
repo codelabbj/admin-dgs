@@ -50,6 +50,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
+import { CryptoProviderCard } from "@/components/crypto-provider-card"
 
 interface Operator {
   uid: string
@@ -89,6 +90,8 @@ interface Operator {
   pal_v2_public_key?: string
   pal_v2_secret_key?: string
   pal_v2_base_url?: string
+  maplerad_secret_key?: string
+  maplerad_webhook_secret?: string
   created_at: string
 }
 
@@ -135,6 +138,65 @@ interface CreateOperatorPayload {
   pal_v2_public_key?: string
   pal_v2_secret_key?: string
   pal_v2_base_url?: string
+  maplerad_secret_key?: string
+  maplerad_webhook_secret?: string
+}
+
+const BACKEND_LABELS: Record<string, string> = { wave: "Wave", pal_v2: "PAL v2", maplerad: "Maplerad" }
+
+// Secrets vides = non envoyés (le serveur garde la valeur enregistrée).
+function cleanMapleradPayload(payload: Record<string, unknown>) {
+  const isMaplerad = payload.api_backend === "maplerad"
+  for (const key of ["maplerad_secret_key", "maplerad_webhook_secret"]) {
+    const value = String(payload[key] || "").trim()
+    if (!isMaplerad || !value) delete payload[key]
+    else payload[key] = value
+  }
+}
+
+function MapleradFields({
+  idPrefix = "",
+  editing = false,
+  data,
+  onChange,
+}: {
+  idPrefix?: string
+  editing?: boolean
+  data: CreateOperatorPayload
+  onChange: (patch: Partial<CreateOperatorPayload>) => void
+}) {
+  const keep = editing ? " (laisser vide pour conserver)" : ""
+  return (
+    <div className="space-y-4 rounded-lg border p-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label htmlFor={`${idPrefix}maplerad_secret_key`}>Clé secrète Maplerad{keep}</Label>
+          <Input
+            id={`${idPrefix}maplerad_secret_key`}
+            type="password"
+            autoComplete="new-password"
+            value={data.maplerad_secret_key || ""}
+            onChange={(e) => onChange({ maplerad_secret_key: e.target.value })}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={`${idPrefix}maplerad_webhook_secret`}>Secret webhook Maplerad{keep}</Label>
+          <Input
+            id={`${idPrefix}maplerad_webhook_secret`}
+            type="password"
+            autoComplete="new-password"
+            value={data.maplerad_webhook_secret || ""}
+            onChange={(e) => onChange({ maplerad_webhook_secret: e.target.value })}
+          />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        La clé détermine l&apos;environnement : clé de test = sandbox, clé live = argent réel.{" "}
+        Crypto : choisissez la devise USDT, USDC ou PYUSD. Webhook à déclarer chez Maplerad :{" "}
+        <code className="break-all">{`${process.env.NEXT_PUBLIC_BASE_URL}/api/v2/webhooks/maplerad/`}</code>
+      </p>
+    </div>
+  )
 }
 
 const FEE_MODE_OPTIONS = [
@@ -271,6 +333,8 @@ export function OperatorsContent() {
     pal_v2_public_key: '',
     pal_v2_secret_key: '',
     pal_v2_base_url: 'https://partner.pals.africa/api',
+    maplerad_secret_key: '',
+    maplerad_webhook_secret: '',
   })
 
   useEffect(() => {
@@ -355,6 +419,7 @@ export function OperatorsContent() {
         delete payload.pal_v2_secret_key
         delete payload.pal_v2_base_url
       }
+      cleanMapleradPayload(payload)
       delete payload.webhook_secret
       delete payload.supports_callback
       const response = await smartFetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/v2/admin/operators/create/`, {
@@ -406,6 +471,7 @@ export function OperatorsContent() {
       // Ne pas renvoyer les secrets vides (sinon 400 "ne peut être vide")
       const payload: Record<string, unknown> = { ...formData }
       if (!String(payload.api_token || "").trim()) delete payload.api_token
+      cleanMapleradPayload(payload)
       delete payload.webhook_secret
       delete payload.supports_callback
       delete payload.pal_v2_secret_key
@@ -528,6 +594,8 @@ export function OperatorsContent() {
       pal_v2_public_key: '',
       pal_v2_secret_key: '',
       pal_v2_base_url: 'https://partner.pals.africa/api',
+    maplerad_secret_key: '',
+    maplerad_webhook_secret: '',
     })
   }
 
@@ -569,6 +637,8 @@ export function OperatorsContent() {
       pal_v2_public_key: operator.pal_v2_public_key || '',
       pal_v2_secret_key: '',
       pal_v2_base_url: operator.pal_v2_base_url || 'https://partner.pals.africa/api',
+      maplerad_secret_key: '',
+      maplerad_webhook_secret: '',
     })
     setIsEditDialogOpen(true)
   }
@@ -658,6 +728,8 @@ export function OperatorsContent() {
           Ajouter un opérateur
         </Button>
       </div>
+
+      <CryptoProviderCard refreshKey={operators} />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-6">
@@ -820,7 +892,7 @@ export function OperatorsContent() {
                       <TableCell>
                         <div className="flex flex-wrap gap-1">
                           <Badge variant="outline" className="text-xs">
-                            {operator.api_backend === "wave" ? "Wave" : "PAL v2"}
+                            {BACKEND_LABELS[operator.api_backend || ""] || operator.api_backend}
                           </Badge>
                           <Badge variant="outline" className="text-xs font-semibold">
                             {operator.currency || "XOF"}
@@ -977,7 +1049,7 @@ export function OperatorsContent() {
                   ...formData,
                   api_backend: value,
                   pal_v2_enabled: value === "pal_v2",
-                  ...(value === "pal_v2"
+                  ...(value !== "wave"
                     ? { api_base_url: "", api_token: "" }
                     : {}),
                 })
@@ -989,6 +1061,7 @@ export function OperatorsContent() {
               <SelectContent>
                 <SelectItem value="wave">Wave</SelectItem>
                 <SelectItem value="pal_v2">PAL v2</SelectItem>
+                <SelectItem value="maplerad">Maplerad</SelectItem>
               </SelectContent>
             </Select>
             {formData.api_backend === "pal_v2" && (
@@ -1077,6 +1150,10 @@ export function OperatorsContent() {
               onChange={(e) => setFormData({ ...formData, api_timeout_seconds: parseInt(e.target.value) })}
             />
           </div>
+        )}
+
+        {formData.api_backend === "maplerad" && (
+          <MapleradFields data={formData} onChange={(patch) => setFormData({ ...formData, ...patch })} />
         )}
 
         {/* Frais / coûts opérateur */}
@@ -1279,7 +1356,7 @@ export function OperatorsContent() {
                       ...formData,
                       api_backend: value,
                       pal_v2_enabled: value === "pal_v2",
-                      ...(value === "pal_v2" ? { api_base_url: "", api_token: "" } : {}),
+                      ...(value !== "wave" ? { api_base_url: "", api_token: "" } : {}),
                     })
                   }
                 >
@@ -1289,6 +1366,7 @@ export function OperatorsContent() {
                   <SelectContent>
                     <SelectItem value="wave">Wave</SelectItem>
                     <SelectItem value="pal_v2">PAL v2</SelectItem>
+                <SelectItem value="maplerad">Maplerad</SelectItem>
                   </SelectContent>
                 </Select>
                 {formData.api_backend === "pal_v2" && (
@@ -1375,6 +1453,10 @@ export function OperatorsContent() {
                   onChange={(e) => setFormData({ ...formData, api_timeout_seconds: parseInt(e.target.value) })}
                 />
               </div>
+            )}
+
+            {formData.api_backend === "maplerad" && (
+              <MapleradFields idPrefix="edit_" editing data={formData} onChange={(patch) => setFormData({ ...formData, ...patch })} />
             )}
 
             {/* Frais / coûts opérateur */}
