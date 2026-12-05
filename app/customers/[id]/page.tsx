@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ArrowLeft, User, CreditCard, Settings, Shield, Globe, Calendar, DollarSign, Loader2, AlertCircle, FileText, Download } from "lucide-react"
 import { smartFetch } from "@/utils/auth"
 import { CustomerCardProgram } from "@/components/cards/customer-card-program"
+import { CustomerServices } from "@/components/customer-services"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 
@@ -584,6 +585,9 @@ export default function CustomerDetails({ params }: { params: { id: string } }) 
             </div>
           </CardContent>
         </Card>
+
+            {/* Services autorisés : Carte et Crypto */}
+            <CustomerServices customerId={customer.customer_id} />
 
             {/* Programme carte : défaut ou personnalisé, modifiable ici */}
             <CustomerCardProgram customer={customer} />
