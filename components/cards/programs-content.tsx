@@ -33,9 +33,9 @@ const DEFAULTS: Partial<Program> = {
 }
 
 const FEE_FIELDS: [keyof Program, string, string][] = [
-  ["creation_fee", "Prix création — VISA", "USD"],
+  ["creation_fee", "Prix de la carte — VISA (seul montant facturé ; couvre solde offert + frais Maplerad)", "USD"],
   ["creation_fee_mastercard", "Prix création — Mastercard (vide = VISA)", "USD"],
-  ["creation_prefund", "Solde chargé à la création (min. 0,01)", "USD"],
+  ["creation_prefund", "Solde offert à la création, payé par DGS (min. 0,01)", "USD"],
   ["fund_fee_percent", "Recharge — %", "%"],
   ["fund_fee_fixed", "Recharge — fixe", "USD"],
   ["withdraw_fee_percent", "Retrait — %", "%"],
