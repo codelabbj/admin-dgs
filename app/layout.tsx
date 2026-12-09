@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { AuthGuard } from "@/components/auth-guard"
 import { LanguageProvider } from "@/contexts/language-context"
 import { DynamicLayout } from "@/components/dynamic-layout"
+import { TotpPromptHost } from "@/components/totp-prompt-host"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -31,6 +32,7 @@ export default function RootLayout({
                 <AuthGuard>
                   {children}
                 </AuthGuard>
+                <TotpPromptHost />
               </DynamicLayout>
             </LanguageProvider>
           </ThemeProvider>

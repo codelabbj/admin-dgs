@@ -4,7 +4,9 @@ import type React from "react"
 import { useEffect, useState } from "react"
 import { useRouter, usePathname } from "next/navigation"
 import { useLanguage } from "@/contexts/language-context"
+import { TOTP_OK_KEY, TOTP_SETUP_PATH } from "@/utils/totp-prompt"
 import { 
+  smartFetch,
   startBackgroundTokenRefresh, 
   stopBackgroundTokenRefresh,
   isAuthenticatedStaff,
@@ -141,6 +143,17 @@ export function AuthGuard({ children }: AuthGuardProps) {
         // User is authenticated staff on protected route, allow access
         console.log('Authenticated staff user on protected route, allowing access')
         startBackgroundTokenRefresh()
+        // 2FA obligatoire : tant qu'il n'est pas activé, seule la page d'activation est accessible.
+        if (pathname !== TOTP_SETUP_PATH && sessionStorage.getItem(TOTP_OK_KEY) !== "1") {
+          smartFetch(`${process.env.NEXT_PUBLIC_BASE_URL}/v1/api/totp/status`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((s) => {
+              if (!s) return
+              if (s.totp_enabled || s.totp_required === false) sessionStorage.setItem(TOTP_OK_KEY, "1")
+              else router.replace(TOTP_SETUP_PATH)
+            })
+            .catch(() => undefined)
+        }
       }
     } else {
       // User is not authenticated - double-check before redirecting
