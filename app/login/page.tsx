@@ -70,6 +70,7 @@ export default function Login() {
           // Show backend error when user is not staff
           const errorMessage = data.detail || data.details || data.message || data.error || "Access denied. Staff privileges required."
           setApiError(errorMessage)
+          setIsLoading(false)
           return
         }
         
