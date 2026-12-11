@@ -51,6 +51,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { useToast } from "@/hooks/use-toast"
 import { CryptoProviderCard } from "@/components/crypto-provider-card"
+import { CryptoCatalogCard } from "@/components/crypto-catalog-card"
 
 interface Operator {
   uid: string
@@ -730,6 +731,8 @@ export function OperatorsContent() {
       </div>
 
       <CryptoProviderCard refreshKey={operators} />
+
+      <CryptoCatalogCard />
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-6">
